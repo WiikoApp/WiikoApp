@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WiiKo CR Tornei</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0e0e11;
+    --card: #1a1a20;
+    --text: #f5f5f7;
+    --hint: #a6a6b0;
+    --btn: #e1242d;
+    --btn-text: #ffffff;
+    --gold: #f2b533;
+    --line: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 0 0 84px; }
+  header { padding: 16px 16px 8px; display: flex; align-items: center; gap: 14px; }
+  header img { width: 64px; height: 64px; border-radius: 14px; flex: none; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 2px 0 0; color: var(--hint); font-size: 14px; }
+  main { padding: 8px 16px; }
+  .card { background: var(--card); border-radius: 14px; margin: 0 0 16px; overflow: hidden; }
+  .poster { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #1a1a20; }
+  .poster-empty { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px; color: #fff; font-weight: 600; font-size: 20px; background: linear-gradient(135deg, #1a1a20, #b3141c); }
+  .body { padding: 14px 16px 16px; }
+  .body h2 { font-size: 19px; margin: 0 0 4px; }
+  .when { color: var(--gold); font-weight: 600; font-size: 14px; margin: 0 0 8px; }
+  .body p { margin: 0 0 12px; }
+  .tag { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: var(--bg); padding: 2px 8px; border-radius: 6px; color: var(--gold); display: inline-block; margin: 0 0 8px; }
+  .meta { color: var(--hint); font-size: 14px; margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; }
+  button.main, button.alt { flex: 1; border: 0; border-radius: 10px; padding: 12px; font: inherit; font-weight: 600; }
+  button.main { background: var(--btn); color: var(--btn-text); }
+  button.alt { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
+  button.main:active, button.alt:active { opacity: 0.85; }
+  .empty { text-align: center; color: var(--hint); padding: 40px 16px; }
+  .invito { border: 1px solid var(--btn); }
+  details.card summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 17px; }
+  details.card summary::-webkit-details-marker { display: none; }
+  details.card summary::after { content: "+"; color: var(--hint); font-size: 22px; font-weight: 400; }
+  details[open].card summary::after { content: "\2212"; }
+  details .body { padding-top: 0; }
+  .body h3 { font-size: 14px; color: var(--hint); font-weight: 600; margin: 12px 0 6px; }
+  .cmd { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .cmd code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: var(--bg); padding: 2px 8px; border-radius: 6px; white-space: nowrap; align-self: flex-start; }
+  .cmd span { font-size: 15px; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0); }
+  nav button { flex: 1; border: 0; background: none; color: var(--hint); font: inherit; font-size: 13px; font-weight: 600; padding: 14px 2px; }
+  nav button.on { color: var(--text); box-shadow: inset 0 3px 0 var(--btn); }
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--btn); outline-offset: 2px; }
+  section[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.jpg" alt="Logo WiiKo CR Tornei">
+  <div>
+    <h1>WiiKo CR Tornei</h1>
+    <p>Tornei e bot della community</p>
+  </div>
+</header>
+<main id="contenuto"></main>
+<nav id="menu"></nav>
+
+<script>
+/* ============================================================
+   DA MODIFICARE: tutto il contenuto si cambia qui sotto.
+   Gli esempi sono inventati: sostituiscili con i tuoi dati.
+   ============================================================ */
+
+/* TORNEI
+   data: "AAAA-MM-GGTHH:MM". Dopo quella data il torneo sparisce da solo
+   locandina: nome del file caricato su GitHub (es. "locandina1.jpg") oppure ""
+   gruppo: link del gruppo da aggiungere per partecipare */
+const TORNEI = [
+  {
+    titolo: "Il Lunedì di Clash Royale",
+    data: "2026-12-21T21:00",
+    descrizione: "Torneo a punti aperto a tutti. Entra nel gruppo e segui le istruzioni per iscriverti.",
+    locandina: "",
+    gruppo: "https://t.me/esempio_gruppo_torneo"
+  },
+  {
+    titolo: "Torneo di fine anno",
+    data: "2026-12-28T20:30",
+    descrizione: "Gran finale con i migliori giocatori della stagione.",
+    locandina: "",
+    gruppo: "https://t.me/esempio_gruppo_finale"
+  }
+];
+
+/* RECLUTAMENTO
+   CLAN_BOT: link del bot dove i clan inviano il loro annuncio
+   CLAN: i clan che cercano giocatori (tag con il #)
+   immagine: file su GitHub oppure ""
+   link: gruppo o contatto per entrare nel clan */
+const CLAN_BOT = "https://t.me/esempio_bot_reclutamento";
+const CLAN = [
+  {
+    nome: "Esempio Clan",
+    tag: "#ABC123",
+    descrizione: "Clan italiano attivo, cerchiamo giocatori che partecipano alle war.",
+    requisiti: "Almeno 6000 trofei",
+    immagine: "",
+    link: "https://t.me/esempio_contatto_clan"
+  },
+  {
+    nome: "Altro Clan",
+    tag: "#XYZ789",
+    descrizione: "Clan tranquillo, anche per chi inizia.",
+    requisiti: "Nessun requisito",
+    immagine: "",
+    link: "https://t.me/esempio_contatto_clan2"
+  }
+];
+
+/* BOT
+   comandi: lista di [comando, spiegazione] */
+const BOT = [
+  {
+    nome: "Bot Tornei",
+    descrizione: "Gestisce iscrizioni e classifiche dei tornei.",
+    comandi: [
+      ["/start", "Avvia il bot"],
+      ["/iscrivimi", "Ti iscrive al prossimo torneo"],
+      ["/classifica", "Mostra la classifica aggiornata"]
+    ],
+    come: "Scrivi al bot in privato, indica il tuo tag giocatore e vieni iscritto. La classifica si aggiorna dopo ogni tappa.",
+    link: "https://t.me/esempio_bot_tornei"
+  },
+  {
+    nome: "Bot Sfide",
+    descrizione: "Organizza amichevoli tra i membri del gruppo.",
+    comandi: [
+      ["/collega", "Collega il tuo tag giocatore (una sola volta)"],
+      ["/sfida", "Lancia una sfida amichevole nel gruppo"]
+    ],
+    come: "Colleghi il tag una volta sola. Dopo la partita il bot legge il risultato e lo scrive nel gruppo.",
+    link: "https://t.me/esempio_bot_sfide"
+  }
+];
+
+/* SUGGERIMENTI
+   link: il bot che riceve i suggerimenti e li manda al gruppo staff */
+const SUGGERIMENTI = {
+  titolo: "Hai un'idea o un problema?",
+  testo: "Scrivi il tuo suggerimento al nostro bot: il messaggio arriva direttamente allo staff. Puoi proporre nuovi tornei, bot o migliorie, o segnalare un problema.",
+  link: "https://t.me/esempio_bot_suggerimenti?start=suggerimento"
+};
+
+/* ============================================================
+   DA QUI IN POI NON SERVE TOCCARE NIENTE
+   ============================================================ */
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+function apri(url) {
+  if (tg && /^https:\/\/t\.me\//.test(url)) tg.openTelegramLink(url);
+  else if (tg) tg.openLink(url);
+  else window.open(url, "_blank");
+}
+
+function el(tag, props, children) {
+  const n = document.createElement(tag);
+  Object.assign(n, props || {});
+  (children || []).forEach(c => n.append(c));
+  return n;
+}
+
+function pulsante(testo, classe, azione) {
+  const b = el("button", { className: classe, textContent: testo });
+  b.addEventListener("click", () => azione(b));
+  return b;
+}
+
+function immagine(src, testo) {
+  return src
+    ? el("img", { className: "poster", src: src, alt: testo })
+    : el("div", { className: "poster poster-empty", textContent: testo });
+}
+
+function formatData(iso) {
+  const d = new Date(iso);
+  const giorno = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+  const ora = d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  return giorno.charAt(0).toUpperCase() + giorno.slice(1) + ", ore " + ora;
+}
+
+function sezioneTornei(box) {
+  const prossimi = TORNEI
+    .filter(t => new Date(t.data) > new Date())
+    .sort((a, b) => new Date(a.data) - new Date(b.data));
+  if (!prossimi.length) {
+    box.append(el("p", { className: "empty", textContent: "Nessun torneo in programma al momento. Torna presto!" }));
+    return;
+  }
+  prossimi.forEach(t => {
+    box.append(el("article", { className: "card" }, [
+      immagine(t.locandina, t.titolo),
+      el("div", { className: "body" }, [
+        el("h2", { textContent: t.titolo }),
+        el("p", { className: "when", textContent: formatData(t.data) }),
+        el("p", { textContent: t.descrizione }),
+        pulsante("Entra nel gruppo", "main", () => apri(t.gruppo))
+      ])
+    ]));
+  });
+}
+
+function copia(testo, bottone) {
+  const fatto = () => {
+    bottone.textContent = "Tag copiato";
+    setTimeout(() => { bottone.textContent = "Copia tag"; }, 1500);
+  };
+  try { navigator.clipboard.writeText(testo).then(fatto, () => {}); } catch (e) {}
+}
+
+function sezioneReclutamento(box) {
+  box.append(el("article", { className: "card invito" }, [
+    el("div", { className: "body" }, [
+      el("h2", { textContent: "Il tuo clan cerca giocatori?" }),
+      el("p", { textContent: "Invia il tuo annuncio al bot: lo staff lo controlla e lo pubblica." }),
+      pulsante("Invia il tuo clan", "main", () => apri(CLAN_BOT))
+    ])
+  ]));
+  if (!CLAN.length) {
+    box.append(el("p", { className: "empty", textContent: "Nessun clan in cerca di giocatori al momento." }));
+    return;
+  }
+  CLAN.forEach(c => {
+    const corpo = [
+      el("h2", { textContent: c.nome }),
+      el("div", { className: "tag", textContent: c.tag }),
+      el("p", { textContent: c.descrizione }),
+      el("p", { className: "meta", textContent: c.requisiti })
+    ];
+    corpo.push(el("div", { className: "row" }, [
+      pulsante("Copia tag", "alt", b => copia(c.tag, b)),
+      pulsante("Contatta", "main", () => apri(c.link))
+    ]));
+    box.append(el("article", { className: "card" }, [
+      ...(c.immagine ? [immagine(c.immagine, c.nome)] : []),
+      el("div", { className: "body" }, corpo)
+    ]));
+  });
+}
+
+function sezioneBot(box) {
+  BOT.forEach(b => {
+    const comandi = b.comandi.map(c => el("div", { className: "cmd" }, [
+      el("code", { textContent: c[0] }),
+      el("span", { textContent: c[1] })
+    ]));
+    box.append(el("details", { className: "card" }, [
+      el("summary", { textContent: b.nome }),
+      el("div", { className: "body" }, [
+        el("p", { textContent: b.descrizione }),
+        el("h3", { textContent: "Comandi" }),
+        ...comandi,
+        el("h3", { textContent: "Come funziona" }),
+        el("p", { textContent: b.come }),
+        pulsante("Apri il bot", "main", () => apri(b.link))
+      ])
+    ]));
+  });
+}
+
+function sezioneSuggerimenti(box) {
+  box.append(el("article", { className: "card" }, [
+    el("div", { className: "body" }, [
+      el("h2", { textContent: SUGGERIMENTI.titolo }),
+      el("p", { textContent: SUGGERIMENTI.testo }),
+      pulsante("Scrivi un suggerimento", "main", () => apri(SUGGERIMENTI.link))
+    ])
+  ]));
+}
+
+/* Per aggiungere una sezione: aggiungi una riga qui e una funzione sezioneXxx(box) */
+const SEZIONI = [
+  { id: "tornei", nome: "Tornei", disegna: sezioneTornei },
+  { id: "reclutamento", nome: "Reclutamento", disegna: sezioneReclutamento },
+  { id: "bot", nome: "Bot", disegna: sezioneBot },
+  { id: "suggerimenti", nome: "Suggerimenti", disegna: sezioneSuggerimenti }
+];
+
+const contenuto = document.getElementById("contenuto");
+const menu = document.getElementById("menu");
+
+SEZIONI.forEach(s => {
+  const box = el("section", { id: "sez-" + s.id, hidden: true });
+  s.disegna(box);
+  contenuto.append(box);
+  menu.append(pulsante(s.nome, "", () => mostra(s.id)));
+  s.pulsante = menu.lastChild;
+});
+
+function mostra(id) {
+  SEZIONI.forEach(s => {
+    document.getElementById("sez-" + s.id).hidden = s.id !== id;
+    s.pulsante.classList.toggle("on", s.id === id);
+  });
+  window.scrollTo(0, 0);
+}
+mostra(SEZIONI[0].id);
+</script>
+</body>
+</html>
